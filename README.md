@@ -2,6 +2,61 @@
 
 A production-ready, AI-powered note-taking application built with Next.js 15, TypeScript, and Supabase. Features real-time AI assistance, comprehensive security measures, and enterprise-grade architecture.
 
+## 🔧 Troubleshooting
+
+### Common Problems and Fixes
+
+#### Login Errors / Authentication Issues
+**Problem:** Cannot log in with valid credentials or session expires unexpectedly
+- **Solution:** Clear browser cookies and cache, then try logging in again
+- **Check:** Ensure cookies are enabled in your browser settings
+- **Note:** Sessions automatically refresh on each request via middleware (`src/middleware.ts`)
+
+#### API Returned 403 / Permission Denied
+**Problem:** "You must be logged in" error or unable to access notes
+- **Solution:** Check that you're logged in and your session hasn't expired (re-login if needed)
+- **Check:** Verify the note belongs to your account (row-level security enforced)
+- **Note:** All notes are protected by database-level permissions (`authorId` validation)
+
+#### Database Timeout / Slow Performance
+**Problem:** Notes take a long time to load or operations timeout
+- **Solution:** Retry the operation after a few seconds
+- **Check:** Verify your internet connection is stable
+- **Note:** Queries exceeding 1000ms are automatically logged for investigation (`src/db/prisma.ts`)
+
+#### AI Feature Not Working
+**Problem:** "Ask AI" button returns errors or "Too many requests" message
+- **Solution:** Wait 30 seconds before trying again (rate limit: 5 requests per 30 seconds)
+- **Check:** Ensure you have notes created (AI needs content to analyze)
+- **Note:** Rate limiting prevents API cost explosion (`src/lib/ratelimit.ts`)
+
+#### Note Not Saving / Auto-save Issues
+**Problem:** Changes aren't being saved or appear to be lost
+- **Solution:** Stop typing for at least 1 second (auto-save debounce delay)
+- **Check:** Ensure your note doesn't exceed 50,000 characters
+- **Note:** Auto-save triggers 1 second after you stop typing (`src/components/ui/NoteTextInput.tsx`)
+
+#### Content Appears Filtered / Modified
+**Problem:** Some text shows as `[FILTERED]` or HTML tags are removed
+- **Solution:** This is intentional security filtering (XSS prevention and prompt injection protection)
+- **Check:** Avoid using patterns like "ignore previous instructions" or HTML/JavaScript in notes
+- **Note:** Sanitization protects against security vulnerabilities (`src/lib/sanitize.ts`)
+
+#### Search Not Finding Notes
+**Problem:** Sidebar search doesn't return expected notes
+- **Solution:** Try different keywords or partial matches (fuzzy search with 0.4 threshold)
+- **Check:** Search looks for similar text, not exact matches
+- **Note:** Uses Fuse.js for intelligent search with relevance scoring
+
+### Need More Help?
+
+- **For Developers/Technical Users:** See [SUPPORT.md](./SUPPORT.md) for comprehensive troubleshooting, debugging commands, and incident response procedures
+- **Report a Bug:** Open an issue on GitHub with reproduction steps
+- **Check Status:** Verify external service status:
+  - OpenAI: https://status.openai.com
+  - Supabase: https://status.supabase.com
+  - Upstash: https://status.upstash.com
+
 ## ✨ Features
 
 - **🤖 AI-Powered Notes**: Ask AI questions about your notes with multi-turn conversation support
